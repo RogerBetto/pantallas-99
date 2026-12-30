@@ -25,7 +25,8 @@ function preparar(){const g=new Map(),ahora=Date.now();
 for(const p of D.players){if(FUERA.includes(+p.id))continue;const t=p.ultima?Date.parse(p.ultima.slice(0,16).replace(' ','T')+'Z')||0:0;const l=LOC.find(x=>norm(p.carpeta+' '+p.nombre).includes(x[0]))||['',p.carpeta||'Sin local',''];
 const q={...p,t,st:l[1],k:p.on?'on':ahora-t<864e5?'night':'off'};if(!g.has(l[1]))g.set(l[1],{a:l[1],c:l[2],o:LOC.indexOf(l),p:[]});g.get(l[1]).p.push(q)}
 st=[...g.values()].sort((a,b)=>(a.o<0?99:a.o)-(b.o<0?99:b.o)||a.a.localeCompare(b.a));for(const s of st)s.p.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es',{numeric:true}));all=st.flatMap(s=>s.p)}
-function avisos(){const o=[];const off=all.filter(p=>p.k==='off');
+function avisos(){const o=[];for(const a of E.avisos||[])if(/^(negra|distinta|apagada):/.test(a.clave)&&!all.some(p=>p.k==='off'&&a.clave==='apagada:'+p.id)){const p=all.find(p=>a.clave.endsWith(':'+p.id));o.push([(p?p.st:a.local)+': '+(a.clave[0]==='n'?'pantalla en negro':a.clave[0]==='d'?'contenido que no toca':'pantalla apagada'),a.texto+' Desde el '+cuando(a.desde)+'.'])}
+const off=all.filter(p=>p.k==='off');
 for(const p of off)o.push([p.st+': pantalla sin conexión',`${p.nombre} no se conecta desde el ${p.t?cuando(p.t):'primer día'}.`]);
 for(const p of all){const f=[0,1,2,3,4,5,6].map(d=>items(p,d)),k=f.map(x=>x.map(i=>i.id).sort().join());
 const vac=[1,2,3,4,5,6,0].filter(d=>!f[d].length);if(vac.length)o.push([p.st+': días sin contenido',`${p.nombre} no tiene nada programado: ${vac.map(d=>dn[d]).join(', ')}.`]);
@@ -50,6 +51,6 @@ $('d').onclick=e=>{const b=e.target.closest('button');if(b){day=+b.dataset.d;dra
 $('m').onclick=e=>{const t=e.target.closest('[data-t]'),v=e.target.closest('.tv');
 if(t){const g=t.closest('.t').querySelector('.tv');g.dataset.r=t.dataset.t;g.firstElementChild.src=t.firstElementChild.src;g.firstElementChild.alt=t.getAttribute('aria-label');for(const x of t.parentNode.children)x.setAttribute('aria-pressed',x===t)}
 else if(v&&v.dataset.r){const r=+v.dataset.r,p=all.find(x=>x.id==v.dataset.p),i=items(p,day).find(x=>x.id===r),by={};if(!i)return;for(const x of all)if((D.parrillas[x.parrilla]?.eventos||[]).some(e=>e.pl.some(q=>D.playlists[q]?.items.some(y=>y.id===r))))(by[x.st]??=[]).push(x.nombre);
-$('dg').className=D.parrillas[p.parrilla].horizontal?'w2':'';$('dg').innerHTML=`${pic(i,nom(i))}<div><h2>${h(nom(i))}</h2><p style="margin:12px 0 6px">Sale en:</p><ul>${Object.entries(by).map(([s,n])=>`<li><b>${h(s)}</b>: ${h(n.join(', '))}</li>`).join('')}</ul></div>`;$('dl').showModal()}};
+$('dg').className=D.parrillas[p.parrilla].horizontal?'w2':'';$('dg').innerHTML=`${pic(i,nom(i))}<div><h2>${h(nom(i))}</h2><p style="margin:12px 0 6px">Sale en:</p><ul>${Object.entries(by).map(([s,n])=>`<li><b>${h(s)}</b>: ${h(n.join(', '))}</li>`).join('')}</ul>${p.cap?`<p style="margin:16px 0 6px">Captura real, ${h(cuando(p.cap.t*1000))}:</p><img src="https://v3.netipbox.com/media/6925/players/${+p.id}/screenshot.jpg?t=${+p.cap.t}" alt="Captura real de ${h(p.nombre)}">`:''}</div>`;$('dl').showModal()}};
 $('x').onclick=()=>$('dl').close();$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
 if(tok)cargar().catch(e=>{if(tok){$('ap').hidden=false;$('es').textContent='No se ha podido cargar. '+e.message}});else $('en').hidden=false;
